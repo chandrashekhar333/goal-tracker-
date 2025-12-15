@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Goal Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px;
+      width: 320px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    progress {
+      width: 100%;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Goal Tracker</h2>
+
+    <input type="text" id="goalInput" placeholder="Enter your goal">
+    <button onclick="addGoal()">Add Goal</button>
+
+    <ul id="goalList"></ul>
+
+    <progress id="progressBar" value="0" max="100"></progress>
+  </div>
+
+  <script>
+    const goalList = document.getElementById("goalList");
+    const progressBar = document.getElementById("progressBar");
+
+    function addGoal() {
+      const goalText = document.getElementById("goalInput").value;
+      if (goalText === "") return;
+
+      const li = document.createElement("li");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      checkbox.addEventListener("change", updateProgress);
+
+      li.appendChild(checkbox);
+      li.appendChild(document.createTextNode(" " + goalText));
+      goalList.appendChild(li);
+
+      document.getElementById("goalInput").value = "";
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const goals = goalList.children;
+      let completed = 0;
+
+      for (let goal of goals) {
+        if (goal.firstChild.checked) {
+          completed++;
+          goal.classList.add("completed");
+        } else {
+          goal.classList.remove("completed");
+        }
+      }
+
+      const percent = goals.length === 0 ? 0 : (completed / goals.length) * 100;
+      progressBar.value = percent;
+    }
+  </script>
+
+</body>
+</html>
+
