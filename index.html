@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Goal Tracker</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px;
+      width: 320px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: #007bff;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .add-btn:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .goal-text {
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    li.completed .goal-text {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+      margin-left: 8px;
+    }
+
+    progress {
+      width: 100%;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Goal Tracker</h2>
+
+  <input type="text" id="goalInput" placeholder="Enter your goal">
+  <button class="add-btn" onclick="addGoal()">Add Goal</button>
+
+  <ul id="goalList"></ul>
+
+  <progress id="progressBar" value="0" max="100"></progress>
+</div>
+
+<script>
+  const goalInput = document.getElementById("goalInput");
+  const goalList = document.getElementById("goalList");
+  const progressBar = document.getElementById("progressBar");
+
+  let goals = JSON.parse(localStorage.getItem("goals")) || [];
+
+  function saveGoals() {
+    localStorage.setItem("goals", JSON.stringify(goals));
+  }
+
+  function addGoal() {
+    const text = goalInput.value.trim();
+    if (text === "") return;
+
+    goals.push({ text, completed: false });
+    saveGoals();
+    goalInput.value = "";
+    renderGoals();
+  }
+
+  function toggleGoal(index) {
+    goals[index].completed = !goals[index].completed;
+    saveGoals();
+    renderGoals();
+  }
+
+  function deleteGoal(index) {
+    goals.splice(index, 1);
+    saveGoals();
+    renderGoals();
+  }
+
+  function updateProgress() {
+    const completed = goals.filter(g => g.completed).length;
+    const percent = goals.length === 0 ? 0 : (completed / goals.length) * 100;
+    progressBar.value = percent;
+  }
+
+  function renderGoals() {
+    goalList.innerHTML = "";
+
+    goals.forEach((goal, index) => {
+      const li = document.createElement("li");
+      if (goal.completed) li.classList.add("completed");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = goal.completed;
+      checkbox.onclick = () => toggleGoal(index);
+
+      const span = document.createElement("span");
+      span.className = "goal-text";
+      span.innerText = goal.text;
+
+      const delBtn = document.createElement("button");
+      delBtn.innerText = "X";
+      delBtn.className = "delete-btn";
+      delBtn.onclick = () => deleteGoal(index);
+
+      li.appendChild(checkbox);
+      li.appendChild(span);
+      li.appendChild(delBtn);
+
+      goalList.appendChild(li);
+    });
+
+    updateProgress();
+  }
+
+  // Load saved goals on page load
+  renderGoals();
+</script>
+
+</body>
+</html>
